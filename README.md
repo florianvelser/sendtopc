@@ -4,6 +4,18 @@
 
 Empfängt Links und verschlüsselte Texte aus dem lokalen Netz. Links öffnen sich im Standardbrowser. Rust, GTK 4 und Libadwaita.
 
+## Screenshots
+
+| Links empfangen und bestätigen | Texte per QR-Code senden |
+| --- | --- |
+| <img src="assets/screenshots/links.png" width="400" alt="Fenster mit Sendeadresse, einem Link, der auf Bestätigung wartet, und dem Verlauf mit Vorschaubildern"> | <img src="assets/screenshots/texte.png" width="400" alt="Seite Texte mit QR-Code und empfangenen Texten, jeweils mit Knöpfen zum Kopieren und Löschen"> |
+
+| Eingabe auf dem Handy | Einstellungen |
+| --- | --- |
+| <img src="assets/screenshots/handy.png" width="300" alt="Webseite mit Eingabefeld und dem Knopf Verschlüsselt senden"> | <img src="assets/screenshots/einstellungen.png" width="400" alt="Einstellungen für Autostart, Port, Bestätigung, Vorschau und blockierte Websites"> |
+
+Alle gezeigten Links, Texte und Adressen sind Musterdaten.
+
 ## Installieren
 
 ```bash
