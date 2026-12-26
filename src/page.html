@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Send to PC</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 30rem; margin: 15vh auto 0; padding: 0 1rem }
+  h1 { font-size: 1.5rem }
+  textarea, button { box-sizing: border-box; width: 100%; font: inherit; padding: .75rem; border-radius: .75rem }
+  textarea { border: 1px solid #8888; resize: vertical }
+  button { margin-top: .75rem; border: 0; background: #3584e4; color: #fff; font-weight: 600 }
+  button:disabled { opacity: .6 }
+</style>
+<h1>Link an den PC senden</h1>
+<form>
+  <textarea rows="4" aria-label="URL" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false" required autofocus></textarea>
+  <button>Senden</button>
+</form>
+<p role="status"></p>
+<script>
+  const [form, input, button, output] = ['form', 'textarea', 'button', 'p'].map(s => document.querySelector(s))
+  form.onsubmit = async event => {
+    event.preventDefault()
+    button.disabled = true
+    output.textContent = 'Wird gesendet …'
+    try {
+      const response = await fetch('/', { method: 'POST', body: JSON.stringify({ url: input.value }) })
+      output.textContent = (await response.json()).message
+      if (response.ok) input.value = ''
+    } catch {
+      output.textContent = 'Der PC ist nicht erreichbar.'
+    }
+    button.disabled = false
+  }
+</script>
+</html>

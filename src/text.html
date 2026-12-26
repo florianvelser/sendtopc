@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Text an den PC</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 34rem; margin: 6vh auto 0; padding: 0 1rem }
+  h1 { font-size: 1.5rem }
+  textarea, button { box-sizing: border-box; width: 100%; font: inherit; padding: .75rem; border-radius: .75rem }
+  textarea { border: 1px solid #8888; resize: vertical }
+  button { margin-top: .75rem; border: 0; background: #3584e4; color: #fff; font-weight: 600 }
+  button:disabled { opacity: .6 }
+  small { opacity: .7 }
+</style>
+<h1>Text an den PC senden</h1>
+<form>
+  <textarea rows="8" aria-label="Text" placeholder="Notiz, Text oder Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></textarea>
+  <button>Verschlüsselt senden</button>
+</form>
+<p role="status"></p>
+<small>Der Text wird auf diesem Gerät verschlüsselt. Nur dein PC kann ihn lesen.</small>
+<script src="/nacl.js"></script>
+<script>
+  const [form, input, button, output] = ['form', 'textarea', 'button', 'p'].map(s => document.querySelector(s))
+
+  // Der Schlüssel steht hinter dem „#“ der Adresse. Diesen Teil sendet der Browser nie mit.
+  function publicKey() {
+    try {
+      const text = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'))
+      const key = Uint8Array.from(text, c => c.charCodeAt(0))
+      return key.length === 32 ? key : null
+    } catch {
+      return null
+    }
+  }
+
+  // Aufbau wie in vault.rs beschrieben.
+  function encrypt(text, key) {
+    const data = new TextEncoder().encode(text)
+    const block = new Uint8Array(Math.ceil((data.length + 4) / 256) * 256)
+    new DataView(block.buffer).setUint32(0, data.length)
+    block.set(data, 4)
+    const sender = nacl.box.keyPair()
+    const nonce = nacl.randomBytes(24)
+    const parts = [sender.publicKey, nonce, nacl.box(block, nonce, key, sender.secretKey)]
+    const message = new Uint8Array(56 + parts[2].length)
+    message.set(parts[0], 0)
+    message.set(parts[1], 32)
+    message.set(parts[2], 56)
+    return message
+  }
+
+  function checkKey() {
+    button.disabled = !publicKey()
+    output.textContent = publicKey() ? '' : 'Bitte scanne den QR-Code in der App auf deinem PC.'
+  }
+  addEventListener('hashchange', checkKey)
+  checkKey()
+
+  form.onsubmit = async event => {
+    event.preventDefault()
+    button.disabled = true
+    output.textContent = 'Wird gesendet …'
+    try {
+      const response = await fetch('/text', { method: 'POST', body: encrypt(input.value, publicKey()) })
+      output.textContent = (await response.json()).message
+      if (response.ok) input.value = ''
+    } catch {
+      output.textContent = 'Der PC ist nicht erreichbar.'
+    }
+    button.disabled = false
+  }
+</script>
+</html>

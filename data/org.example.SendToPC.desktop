@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Send to PC
+Comment=Links und Texte aus dem lokalen Netz empfangen
+Exec=sendtopc
+Icon=org.example.SendToPC
+Categories=GNOME;GTK;Network;
+StartupNotify=true
+X-GNOME-UsesNotifications=true

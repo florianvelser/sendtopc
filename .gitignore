@@ -1,0 +1,20 @@
+/target
+
+# Geheime oder persönliche Dateien
+.env
+.env.*
+*.kdb
+*.kdbx
+*.key
+*.keyring
+*.keystore
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Laufzeitdaten der App
+/texts.bin
+/history.json
+/settings.json
